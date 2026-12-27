@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Reiskosten</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="update" class="bar" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<div id="web" class="bar" role="status" hidden>
+  <p id="webText"></p>
+  <button type="button" id="webInstall" class="act" data-t="updateInstall"></button>
+</div>
+<header>
+  <h1 data-t="app"></h1>
+  <label id="tripPick" hidden><span class="off" data-t="trip"></span><select id="trips"></select></label>
+  <nav>
+    <button type="button" id="edit" data-t="edit" hidden></button>
+    <button type="button" id="share" data-t="share" hidden></button>
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </nav>
+</header>
+<main id="start" hidden>
+  <h2 data-t="startTitle"></h2>
+  <p data-t="startText"></p>
+  <div class="row">
+    <button type="button" id="new" class="act" data-t="newTrip"></button>
+    <button type="button" id="example" data-t="example"></button>
+    <label class="file"><span data-t="openFile"></span><input type="file" id="files" accept=".json"></label>
+  </div>
+  <dl id="legend"></dl>
+</main>
+<main id="work" hidden>
+  <section id="map">
+    <svg id="lines" aria-hidden="true"></svg>
+    <div id="heads"><div class="gut"></div><p id="total"></p></div>
+    <div id="zones"></div>
+    <div id="add"><button type="button" id="toEach" data-t="each"></button><button type="button" id="addCost" class="act" data-t="addCost"></button></div>
+    <h2 id="eachTitle"><span class="gut"></span><span data-t="each"></span></h2>
+    <div id="ends"></div>
+  </section>
+  <section id="settle">
+    <h2 data-t="settle"></h2>
+    <p id="settleText"></p>
+    <ul id="transfers"></ul>
+    <div id="paidBox"><h3 data-t="repaid"></h3><ul id="paid"></ul></div>
+  </section>
+</main>
+<div id="toast" hidden><p id="status" role="status"></p><button type="button" id="undo" data-t="undo"></button></div>
+<div id="hint" hidden data-t="release"></div>
+
+<dialog id="costBox" aria-labelledby="costTitle">
+  <form id="costForm" method="dialog" novalidate>
+    <h2 id="costTitle"></h2>
+    <label><span data-t="what"></span><input type="text" id="cName" maxlength="80" autocomplete="off"></label>
+    <div class="cols">
+      <label class="grow"><span data-t="amount"></span><input type="text" id="cAmount" inputmode="decimal" autocomplete="off"></label>
+      <label><span data-t="currency"></span><select id="cCur"></select></label>
+      <label class="small"><span data-t="times"></span><input type="number" id="cTimes" min="1" max="999" step="1"></label>
+    </div>
+    <label id="rateBox"><span id="rateLabel"></span><input type="text" id="cRate" inputmode="decimal" autocomplete="off"></label>
+    <fieldset><legend data-t="perTitle"></legend><div class="seg">
+      <label><input type="radio" name="per" value="total"><span data-t="perTotal"></span></label>
+      <label><input type="radio" name="per" value="person"><span data-t="perPerson"></span></label>
+    </div></fieldset>
+    <fieldset><legend data-t="whoTitle"></legend>
+      <div id="who" class="chips"></div>
+      <label class="check"><input type="checkbox" id="uneven"><span data-t="uneven"></span></label>
+      <div id="weights"></div>
+    </fieldset>
+    <div class="cols">
+      <label class="grow"><span data-t="kind"></span><select id="cCat"></select></label>
+      <label class="grow"><span data-t="payer"></span><select id="cPayer"></select></label>
+    </div>
+    <p id="preview" role="status"></p>
+    <div class="row foot"><button class="act" data-t="saveCost"></button><button type="button" class="cancel" data-t="cancel"></button><button type="button" id="cDelete" class="end" data-t="deleteCost"></button></div>
+  </form>
+</dialog>
+
+<dialog id="tripBox" aria-labelledby="tripTitle">
+  <form id="tripForm" method="dialog" novalidate>
+    <h2 id="tripTitle"></h2>
+    <div class="cols">
+      <label class="grow"><span data-t="tripName"></span><input type="text" id="tName" maxlength="80" autocomplete="off"></label>
+      <label><span data-t="currency"></span><select id="tCur"></select></label>
+    </div>
+    <p id="curLocked" class="dim" data-t="curLocked"></p>
+    <fieldset><legend data-t="people"></legend><div id="people"></div>
+      <button type="button" id="addPerson" data-t="addPerson"></button></fieldset>
+    <p id="tripError" class="warn" role="status"></p>
+    <div class="row foot"><button class="act" data-t="saveTrip"></button><button type="button" class="cancel" data-t="cancel"></button><button type="button" id="clear" class="end" data-t="deleteTrip"></button></div>
+  </form>
+</dialog>
+
+<dialog id="personBox" aria-labelledby="personTitle">
+  <h2 id="personTitle"></h2>
+  <table><tbody id="personRows"></tbody></table>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+
+<dialog id="shareBox" aria-labelledby="shareTitle">
+  <h2 id="shareTitle" data-t="share"></h2>
+  <p data-t="shareText"></p>
+  <div class="stack">
+    <button type="button" id="copyText" data-t="copyText"></button>
+    <button type="button" id="copyLink" data-t="copyLink"></button>
+    <button type="button" id="saveFile" data-t="saveFile"></button>
+    <button type="button" id="saveCsv" data-t="saveCsv"></button>
+  </div>
+  <p id="shareState" role="status"></p>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+
+<dialog id="sameBox" aria-labelledby="sameTitle">
+  <h2 id="sameTitle"></h2>
+  <p data-t="sameText"></p>
+  <div class="row foot"><button type="button" id="sameBoth" class="act" data-t="sameBoth"></button><button type="button" id="sameReplace" data-t="sameReplace"></button><button type="button" class="cancel" data-t="cancel"></button></div>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <label class="pick"><span data-t="theme"></span><select id="theme"></select></label>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="calc.js"></script>
+<script src="example.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

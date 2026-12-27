@@ -1,0 +1,8 @@
+{
+  "build": "node build.js",
+  "page": "dist/Trip-Costs.html",
+  "dark": true,
+  "shots": [
+    { "name": "overview", "alt": "Het voorbeeld in Reiskosten", "steps": [{ "click": "#example" }] }
+  ]
+}
