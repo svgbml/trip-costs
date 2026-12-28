@@ -16,7 +16,7 @@ jobs:
       - run: |
           VERSION=$(node -p "require('./tool.js').version")
           node build.js
-          gh release create "v$VERSION" dist/*.html --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+          gh release create "v$VERSION" dist/*.html --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md
           cp dist/*.html "v$VERSION.html"
           echo "{\"version\":\"$VERSION\",\"sha256\":\"$(sha256sum "v$VERSION.html" | cut -d' ' -f1)\"}" > latest.json
           git config user.name 'github-actions[bot]'
